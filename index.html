@@ -379,6 +379,14 @@
             </div>
 
             <div class="form-group">
+                <label for="previousDue">Previous Due Balance:</label>
+                <input type="number" id="previousDue" min="0" step="1" placeholder="Enter previous outstanding amount in ₹">
+                <div class="info-text">
+                    Outstanding balance from previous periods (will be added to current pay)
+                </div>
+            </div>
+
+            <div class="form-group">
                 <label for="advance">Advance Payment (Deduction):</label>
                 <input type="number" id="advance" min="0" step="1" placeholder="Enter advance amount in ₹">
                 <div class="info-text">
@@ -418,6 +426,14 @@
                 <div class="result-item">
                     <span class="result-label">Gross Total:</span>
                     <span class="result-value" id="grossTotal">₹0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Previous Due Balance:</span>
+                    <span class="result-value" id="previousDueDisplay">₹0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Subtotal (Gross + Due):</span>
+                    <span class="result-value" id="subtotalAmount">₹0.00</span>
                 </div>
                 <div class="result-item">
                     <span class="result-label">Advance Deduction:</span>
@@ -499,6 +515,7 @@
             const regularDaysInput = document.getElementById('regularDays').value;
             const overtimeHoursInput = document.getElementById('overtimeHours').value;
             const advanceInput = document.getElementById('advance').value;
+            const previousDueInput = document.getElementById('previousDue').value;
             const workerName = document.getElementById('workerName').value.trim() || 'Not Specified';
             const workPeriod = document.getElementById('workPeriod').value.trim() || 'Current Period';
 
@@ -506,8 +523,9 @@
             const regularDays = regularDaysInput ? parseFloat(regularDaysInput) : 0;
             const overtimeHours = overtimeHoursInput ? parseFloat(overtimeHoursInput) : 0;
             const advance = advanceInput ? parseFloat(advanceInput) : 0;
+            const previousDue = previousDueInput ? parseFloat(previousDueInput) : 0;
 
-            console.log('Input values:', { gender, regularDays, overtimeHours, advance });
+            console.log('Input values:', { gender, regularDays, overtimeHours, advance, previousDue });
 
             // Validation
             if (!gender) {
@@ -520,12 +538,12 @@
                 return;
             }
 
-            if (isNaN(regularDays) || isNaN(overtimeHours) || isNaN(advance)) {
+            if (isNaN(regularDays) || isNaN(overtimeHours) || isNaN(advance) || isNaN(previousDue)) {
                 showToast('⚠️ Please enter valid numbers only', 'error');
                 return;
             }
 
-            if (regularDays < 0 || overtimeHours < 0 || advance < 0) {
+            if (regularDays < 0 || overtimeHours < 0 || advance < 0 || previousDue < 0) {
                 showToast('⚠️ Please enter positive numbers only', 'error');
                 return;
             }
@@ -541,12 +559,16 @@
             const regularPay = regularDays * rate.daily;
             const overtimePay = overtimeHours * rate.hourly;
             const grossTotal = regularPay + overtimePay;
-            const netPay = Math.max(0, grossTotal - advance);
+            const subtotal = grossTotal + previousDue;
+            const netPay = Math.max(0, subtotal - advance);
 
             console.log('Calculation results:', {
                 regularPay,
                 overtimePay,
                 grossTotal,
+                previousDue,
+                subtotal,
+                advance,
                 netPay
             });
 
@@ -558,11 +580,13 @@
                 regularDays,
                 overtimeHours,
                 advance,
+                previousDue,
                 dailyRate: rate.daily,
                 hourlyRate: rate.hourly,
                 regularPay,
                 overtimePay,
                 grossTotal,
+                subtotal,
                 netPay,
                 calculationDate: new Date().toLocaleDateString('en-IN'),
                 calculationTime: new Date().toLocaleTimeString('en-IN'),
@@ -573,6 +597,8 @@
             document.getElementById('regularPay').textContent = `₹${regularPay.toFixed(2)}`;
             document.getElementById('overtimePay').textContent = `₹${overtimePay.toFixed(2)}`;
             document.getElementById('grossTotal').textContent = `₹${grossTotal.toFixed(2)}`;
+            document.getElementById('previousDueDisplay').textContent = `₹${previousDue.toFixed(2)}`;
+            document.getElementById('subtotalAmount').textContent = `₹${subtotal.toFixed(2)}`;
             document.getElementById('advanceDeduction').textContent = `₹${advance.toFixed(2)}`;
             document.getElementById('netPay').textContent = `₹${netPay.toFixed(2)}`;
 
@@ -590,6 +616,7 @@
 
 Worker: ${workerName}
 Days: ${regularDays} | Overtime: ${overtimeHours}hrs
+Previous Due: ₹${previousDue.toFixed(2)}
 Gross: ₹${grossTotal.toFixed(2)} | Net: ₹${netPay.toFixed(2)}`;
             
             showToast(successMsg, 'success');
@@ -603,6 +630,7 @@ Gross: ₹${grossTotal.toFixed(2)} | Net: ₹${netPay.toFixed(2)}`;
             document.getElementById('gender').value = 'men';
             document.getElementById('regularDays').value = '5';
             document.getElementById('overtimeHours').value = '4';
+            document.getElementById('previousDue').value = '200';
             document.getElementById('advance').value = '100';
             document.getElementById('workerName').value = 'Test Worker';
             document.getElementById('workPeriod').value = 'Test Period - August 2025';
@@ -621,6 +649,7 @@ Gross: ₹${grossTotal.toFixed(2)} | Net: ₹${netPay.toFixed(2)}`;
             document.getElementById('gender').value = '';
             document.getElementById('regularDays').value = '';
             document.getElementById('overtimeHours').value = '';
+            document.getElementById('previousDue').value = '';
             document.getElementById('advance').value = '';
             document.getElementById('workerName').value = '';
             document.getElementById('workPeriod').value = '';
@@ -667,6 +696,8 @@ Gross: ₹${grossTotal.toFixed(2)} | Net: ₹${netPay.toFixed(2)}`;
                             <tr><td><strong>Regular Pay:</strong></td><td style="text-align: right;">₹${lastCalculation.regularPay.toFixed(2)}</td></tr>
                             <tr><td><strong>Overtime Pay:</strong></td><td style="text-align: right;">₹${lastCalculation.overtimePay.toFixed(2)}</td></tr>
                             <tr><td><strong>Gross Total:</strong></td><td style="text-align: right;">₹${lastCalculation.grossTotal.toFixed(2)}</td></tr>
+                            <tr><td><strong>Previous Due Balance:</strong></td><td style="text-align: right;">₹${lastCalculation.previousDue.toFixed(2)}</td></tr>
+                            <tr><td><strong>Subtotal (Gross + Due):</strong></td><td style="text-align: right;">₹${lastCalculation.subtotal.toFixed(2)}</td></tr>
                             <tr><td><strong>Advance Deduction:</strong></td><td style="text-align: right;">₹${lastCalculation.advance.toFixed(2)}</td></tr>
                             <tr style="border-top: 2px solid #8B4513; font-weight: bold; font-size: 18px;">
                                 <td><strong>NET PAY:</strong></td><td style="text-align: right;">₹${lastCalculation.netPay.toFixed(2)}</td>
