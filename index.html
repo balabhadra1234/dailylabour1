@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chakadola Mushroom - Wage Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 50%, #CD853F 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+            color: white;
+            padding: 30px 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.1rem;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-container {
+            padding: 35px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+            font-size: 15px;
+        }
+
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 15px;
+            background: #fafbfc;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #CD853F;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(205, 133, 63, 0.1);
+            transform: translateY(-1px);
+        }
+
+        select:hover, input:hover {
+            border-color: #D2B48C;
+        }
+
+        .rate-display {
+            background: linear-gradient(135deg, #DEB887 0%, #D2B48C 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-weight: 600;
+            color: #8B4513;
+            font-size: 14px;
+            display: none;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .info-text {
+            background: rgba(222, 184, 135, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-size: 13px;
+            color: #8B4513;
+            border-left: 4px solid #CD853F;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calculate-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .calculate-btn:hover::before {
+            left: 100%;
+        }
+
+        .calculate-btn:hover {
+            background: linear-gradient(135deg, #A0522D 0%, #CD853F 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #F5DEB3 0%, #DEB887 100%);
+            border-radius: 12px;
+            display: none;
+            border: 2px solid #CD853F;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(139, 69, 19, 0.2);
+            transition: background-color 0.2s ease;
+        }
+
+        .result-item:hover {
+            background-color: rgba(139, 69, 19, 0.05);
+            border-radius: 6px;
+            margin: 0 -10px;
+            padding: 12px 10px;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 20px;
+            color: #8B4513;
+            background: rgba(139, 69, 19, 0.1);
+            padding: 18px 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .result-item:last-child:hover {
+            margin: 15px 0 0 0;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #8B4513;
+            font-size: 15px;
+        }
+
+        .result-value {
+            font-weight: 700;
+            color: #A0522D;
+            font-size: 16px;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+            color: white;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #5a6268 0%, #495057 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-test {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        }
+
+        .btn-test:hover {
+            background: linear-gradient(135deg, #138496 0%, #117a8b 100%);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px 15px;
+            color: #666;
+            font-size: 13px;
+            border-top: 1px solid #eee;
+            background: #f8f9fa;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            z-index: 2000;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            max-width: 350px;
+            word-wrap: break-word;
+            transform: translateX(100%);
+            transition: transform 0.3s ease-out;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background: #dc3545;
+        }
+
+        .toast.success {
+            background: #28a745;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                margin: 10px 0;
+            }
+
+            .form-container {
+                padding: 25px 20px;
+            }
+
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍄 Chakadola Mushroom</h1>
+            <p>Labour Wage Calculator - Web Application</p>
+        </div>
+        
+        <div class="form-container">
+            <div class="form-group">
+                <label for="gender">Worker Type:</label>
+                <select id="gender">
+                    <option value="">Select Worker Type</option>
+                    <option value="men">Men Workers</option>
+                    <option value="women">Women Workers</option>
+                </select>
+                <div id="rateDisplay" class="rate-display"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="regularDays">Regular Days Worked:</label>
+                <input type="number" id="regularDays" min="0" step="0.5" placeholder="Enter number of days worked">
+                <div class="info-text">
+                    <strong>Regular work:</strong> 8 hours per day<br>
+                    <strong>Rates:</strong> Men: ₹330/day | Women: ₹280/day
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="overtimeHours">Overtime Hours:</label>
+                <input type="number" id="overtimeHours" min="0" step="0.5" placeholder="Enter overtime hours">
+                <div class="info-text">
+                    <strong>Overtime rates:</strong> Men: ₹41.25/hour | Women: ₹35/hour
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="advance">Advance Payment (Deduction):</label>
+                <input type="number" id="advance" min="0" step="1" placeholder="Enter advance amount in ₹">
+                <div class="info-text">
+                    Amount to be deducted from final pay
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="workerName">Worker Name (Optional):</label>
+                <input type="text" id="workerName" placeholder="Enter worker name for reports">
+            </div>
+
+            <div class="form-group">
+                <label for="workPeriod">Work Period (Optional):</label>
+                <input type="text" id="workPeriod" placeholder="e.g., Week 1-2 August 2025">
+            </div>
+
+            <button class="calculate-btn" id="calculateBtn">
+                🍄 Calculate Mushroom Farm Wages
+            </button>
+
+            <div class="action-buttons">
+                <button class="btn-secondary" id="clearBtn">Clear Form</button>
+                <button class="btn-secondary" id="printBtn">Print Results</button>
+                <button class="btn-secondary btn-test" id="testBtn">Test Calc</button>
+            </div>
+
+            <div id="results" class="results">
+                <div class="result-item">
+                    <span class="result-label">Regular Days Pay:</span>
+                    <span class="result-value" id="regularPay">₹0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Overtime Pay:</span>
+                    <span class="result-value" id="overtimePay">₹0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Gross Total:</span>
+                    <span class="result-value" id="grossTotal">₹0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Advance Deduction:</span>
+                    <span class="result-value" id="advanceDeduction">₹0.00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Final Net Pay:</span>
+                    <span class="result-value" id="netPay">₹0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Chakadola Mushroom Farm Management System v2.1<br>
+            Fixed Version - Cross Platform Compatible
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const rates = {
+            men: { daily: 330, hourly: 41.25 },
+            women: { daily: 280, hourly: 35 }
+        };
+
+        let lastCalculation = null;
+
+        // Helper function to show notifications
+        function showToast(message, type = 'success') {
+            // Remove existing toast if any
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+
+            // Create new toast
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = message.replace(/\n/g, '<br>');
+            
+            document.body.appendChild(toast);
+            
+            // Show toast
+            setTimeout(() => toast.classList.add('show'), 10);
+            
+            // Hide and remove toast
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 4000);
+        }
+
+        // Update rate display when worker type changes
+        function updateRateDisplay() {
+            const gender = document.getElementById('gender').value;
+            const rateDisplay = document.getElementById('rateDisplay');
+            
+            if (gender && rates[gender]) {
+                const rate = rates[gender];
+                rateDisplay.innerHTML = 
+                    `<strong>Daily Rate:</strong> ₹${rate.daily} (8 hours) | ` +
+                    `<strong>Overtime Rate:</strong> ₹${rate.hourly}/hour`;
+                rateDisplay.style.display = 'block';
+            } else {
+                rateDisplay.style.display = 'none';
+            }
+        }
+
+        // Main calculation function
+        function calculateWage() {
+            console.log('Starting wage calculation...');
+            
+            // Get form values
+            const gender = document.getElementById('gender').value;
+            const regularDaysInput = document.getElementById('regularDays').value;
+            const overtimeHoursInput = document.getElementById('overtimeHours').value;
+            const advanceInput = document.getElementById('advance').value;
+            const workerName = document.getElementById('workerName').value.trim() || 'Not Specified';
+            const workPeriod = document.getElementById('workPeriod').value.trim() || 'Current Period';
+
+            // Convert to numbers
+            const regularDays = regularDaysInput ? parseFloat(regularDaysInput) : 0;
+            const overtimeHours = overtimeHoursInput ? parseFloat(overtimeHoursInput) : 0;
+            const advance = advanceInput ? parseFloat(advanceInput) : 0;
+
+            console.log('Input values:', { gender, regularDays, overtimeHours, advance });
+
+            // Validation
+            if (!gender) {
+                showToast('⚠️ Please select worker type (Men/Women)', 'error');
+                return;
+            }
+
+            if (regularDays === 0 && overtimeHours === 0) {
+                showToast('⚠️ Please enter at least some days worked or overtime hours', 'error');
+                return;
+            }
+
+            if (isNaN(regularDays) || isNaN(overtimeHours) || isNaN(advance)) {
+                showToast('⚠️ Please enter valid numbers only', 'error');
+                return;
+            }
+
+            if (regularDays < 0 || overtimeHours < 0 || advance < 0) {
+                showToast('⚠️ Please enter positive numbers only', 'error');
+                return;
+            }
+
+            // Get rates
+            const rate = rates[gender];
+            if (!rate) {
+                showToast('⚠️ Invalid worker type selected', 'error');
+                return;
+            }
+
+            // Perform calculations
+            const regularPay = regularDays * rate.daily;
+            const overtimePay = overtimeHours * rate.hourly;
+            const grossTotal = regularPay + overtimePay;
+            const netPay = Math.max(0, grossTotal - advance);
+
+            console.log('Calculation results:', {
+                regularPay,
+                overtimePay,
+                grossTotal,
+                netPay
+            });
+
+            // Store calculation data
+            lastCalculation = {
+                workerName,
+                workPeriod,
+                workerType: gender,
+                regularDays,
+                overtimeHours,
+                advance,
+                dailyRate: rate.daily,
+                hourlyRate: rate.hourly,
+                regularPay,
+                overtimePay,
+                grossTotal,
+                netPay,
+                calculationDate: new Date().toLocaleDateString('en-IN'),
+                calculationTime: new Date().toLocaleTimeString('en-IN'),
+                totalHours: (regularDays * 8) + overtimeHours
+            };
+
+            // Update display
+            document.getElementById('regularPay').textContent = `₹${regularPay.toFixed(2)}`;
+            document.getElementById('overtimePay').textContent = `₹${overtimePay.toFixed(2)}`;
+            document.getElementById('grossTotal').textContent = `₹${grossTotal.toFixed(2)}`;
+            document.getElementById('advanceDeduction').textContent = `₹${advance.toFixed(2)}`;
+            document.getElementById('netPay').textContent = `₹${netPay.toFixed(2)}`;
+
+            // Show results section
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+            
+            // Scroll to results
+            setTimeout(() => {
+                resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+
+            // Show success message
+            const successMsg = `✅ Calculation Complete!
+
+Worker: ${workerName}
+Days: ${regularDays} | Overtime: ${overtimeHours}hrs
+Gross: ₹${grossTotal.toFixed(2)} | Net: ₹${netPay.toFixed(2)}`;
+            
+            showToast(successMsg, 'success');
+        }
+
+        // Test calculation with sample data
+        function testCalculation() {
+            console.log('Running test calculation...');
+            
+            // Set test values
+            document.getElementById('gender').value = 'men';
+            document.getElementById('regularDays').value = '5';
+            document.getElementById('overtimeHours').value = '4';
+            document.getElementById('advance').value = '100';
+            document.getElementById('workerName').value = 'Test Worker';
+            document.getElementById('workPeriod').value = 'Test Period - August 2025';
+            
+            // Update rate display
+            updateRateDisplay();
+            
+            // Run calculation after a short delay
+            setTimeout(() => {
+                calculateWage();
+            }, 500);
+        }
+
+        // Clear form function
+        function clearForm() {
+            document.getElementById('gender').value = '';
+            document.getElementById('regularDays').value = '';
+            document.getElementById('overtimeHours').value = '';
+            document.getElementById('advance').value = '';
+            document.getElementById('workerName').value = '';
+            document.getElementById('workPeriod').value = '';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('rateDisplay').style.display = 'none';
+            lastCalculation = null;
+            showToast('✅ Form cleared successfully!', 'success');
+        }
+
+        // Print results function
+        function printResults() {
+            const resultsDiv = document.getElementById('results');
+            if (resultsDiv.style.display === 'none' || !lastCalculation) {
+                showToast('⚠️ Please calculate wages first before printing!', 'error');
+                return;
+            }
+            
+            // Create print content
+            const printContent = `
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                    <div style="text-align: center; background: #8B4513; color: white; padding: 20px; margin-bottom: 20px;">
+                        <h1>🍄 Chakadola Mushroom Farm</h1>
+                        <h2>Wage Calculation Report</h2>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h3>Worker Information:</h3>
+                        <p><strong>Name:</strong> ${lastCalculation.workerName}</p>
+                        <p><strong>Work Period:</strong> ${lastCalculation.workPeriod}</p>
+                        <p><strong>Worker Type:</strong> ${lastCalculation.workerType === 'men' ? 'Male Worker' : 'Female Worker'}</p>
+                        <p><strong>Calculation Date:</strong> ${lastCalculation.calculationDate} ${lastCalculation.calculationTime}</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h3>Work Summary:</h3>
+                        <p><strong>Regular Days:</strong> ${lastCalculation.regularDays} days</p>
+                        <p><strong>Overtime Hours:</strong> ${lastCalculation.overtimeHours} hours</p>
+                        <p><strong>Total Hours:</strong> ${lastCalculation.totalHours} hours</p>
+                    </div>
+                    
+                    <div style="border: 2px solid #8B4513; padding: 15px; background: #f5f5f5;">
+                        <h3>Payment Details:</h3>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr><td><strong>Regular Pay:</strong></td><td style="text-align: right;">₹${lastCalculation.regularPay.toFixed(2)}</td></tr>
+                            <tr><td><strong>Overtime Pay:</strong></td><td style="text-align: right;">₹${lastCalculation.overtimePay.toFixed(2)}</td></tr>
+                            <tr><td><strong>Gross Total:</strong></td><td style="text-align: right;">₹${lastCalculation.grossTotal.toFixed(2)}</td></tr>
+                            <tr><td><strong>Advance Deduction:</strong></td><td style="text-align: right;">₹${lastCalculation.advance.toFixed(2)}</td></tr>
+                            <tr style="border-top: 2px solid #8B4513; font-weight: bold; font-size: 18px;">
+                                <td><strong>NET PAY:</strong></td><td style="text-align: right;">₹${lastCalculation.netPay.toFixed(2)}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 30px; font-size: 12px; color: #666;">
+                        Generated by Chakadola Mushroom Farm Management System v2.1
+                    </div>
+                </div>
+            `;
+            
+            // Open print window
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Wage Report - ${lastCalculation.workerName}</title>
+                    <style>
+                        @media print {
+                            body { margin: 0; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${printContent}
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+            
+            showToast('📄 Print dialog opened!', 'success');
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, initializing event listeners...');
+            
+            // Worker type selection
+            const genderSelect = document.getElementById('gender');
+            if (genderSelect) {
+                genderSelect.addEventListener('change', updateRateDisplay);
+            }
+            
+            // Calculate button
+            const calculateBtn = document.getElementById('calculateBtn');
+            if (calculateBtn) {
+                calculateBtn.addEventListener('click', calculateWage);
+            }
+            
+            // Action buttons
+            const clearBtn = document.getElementById('clearBtn');
+            if (clearBtn) {
+                clearBtn.addEventListener('click', clearForm);
+            }
+            
+            const printBtn = document.getElementById('printBtn');
+            if (printBtn) {
+                printBtn.addEventListener('click', printResults);
+            }
+            
+            const testBtn = document.getElementById('testBtn');
+            if (testBtn) {
+                testBtn.addEventListener('click', testCalculation);
+            }
+            
+            // Enter key to calculate
+            document.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    calculateWage();
+                }
+            });
+
+            // Welcome message
+            setTimeout(() => {
+                showToast('🍄 Welcome to Chakadola Mushroom Farm Wage Calculator v2.1!\n\nFixed and ready to use! Try the "Test Calc" button to see it in action.', 'success');
+            }, 1000);
+            
+            console.log('Event listeners initialized successfully!');
+        });
+
+        // Fallback for older browsers
+        window.addEventListener('load', function() {
+            console.log('Window loaded - setting up fallback event handlers...');
+            
+            // Backup event listeners
+            const elements = {
+                gender: document.getElementById('gender'),
+                calculateBtn: document.getElementById('calculateBtn'),
+                clearBtn: document.getElementById('clearBtn'),
+                printBtn: document.getElementById('printBtn'),
+                testBtn: document.getElementById('testBtn')
+            };
+            
+            // Set event handlers directly if addEventListener didn't work
+            if (elements.gender && !elements.gender.onchange) {
+                elements.gender.onchange = updateRateDisplay;
+            }
+            
+            if (elements.calculateBtn && !elements.calculateBtn.onclick) {
+                elements.calculateBtn.onclick = calculateWage;
+            }
+            
+            if (elements.clearBtn && !elements.clearBtn.onclick) {
+                elements.clearBtn.onclick = clearForm;
+            }
+            
+            if (elements.printBtn && !elements.printBtn.onclick) {
+                elements.printBtn.onclick = printResults;
+            }
+            
+            if (elements.testBtn && !elements.testBtn.onclick) {
+                elements.testBtn.onclick = testCalculation;
+            }
+            
+            console.log('Fallback event handlers set up!');
+        });
+    </script>
+</body>
+</html>
